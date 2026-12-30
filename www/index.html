@@ -702,12 +702,131 @@
       });
     }
 
-    // Safe math evaluator for standard calculator
+        // Safe math evaluator for standard calculator
     function evalMath(expr) {
       try {
         if (!expr) return '';
         let safe = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/%/g, '/100');
-        // Allow only digits, operators, dots, parens, spaces
         if (!/^[0-9+\-*/().\s]+$/.test(safe)) return '';
-        // Strip trailing operator for live evaluation
-    // Safe math evaluator for standard calculator function evalMath(expr) { try { if (!expr) return ''; let safe = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'); // Allow only digits, operators, dots, parens, spaces if (!/^[0-9+\-*/().\s]+$/.test(safe)) return ''; // Strip trailing operator for live evaluation safe = safe.replace(/[+\-*/]+$/, ''); if (!safe) return ''; const val = Function('"use strict"; return (' + safe + ')')(); return Number.isFinite(val) ? Number(val.toFixed(8)).toString() : ''; } catch { return ''; } } body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; justify-content: center; align-items: center; } .app-shell { width: 100%; max-width: 430px; min-height: 680px; background: #1e293b; border-radius: 24px; border: 1px solid #334155; overflow: hidden; display: flex; flex-direction: column; } .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; background: #0f172a; border-bottom: 1px solid #334155; } .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; } .icon-btn { background: #273449; color: #f8fafc; border: none; width: 38px; height: 38px; border-radius: 11px; font-size: 18px; cursor: pointer; flex-shrink: 0; } .icon-btn:hover { background: #334155; } .app-logo-img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; border: 1px solid #475569; flex-shrink: 0; } .app-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lang-toggle { display: flex; background: #0f172a; border-radius: 10px; padding: 2px; border: 1px solid #334155; flex-shrink: 0; } .lang-btn { border: none; background: transparent; color: #94a3b8; padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; } .lang-btn.active { background: #0ea5e9; color: #fff; } .content { flex: 1; display: flex; flex-direction: column; padding: 14px; gap: 12px; overflow-y: auto; } .display-box { background: #0f172a; border: 1px solid #334155; border-radius: 18px; padding: 14px 16px; text-align: right; } .input-line { font-size: 30px; font-weight: 700; color: #f8fafc; word-break: break-all; min-height: 40px; } .live-total { font-size: 20px; font-weight: 700; color: #38bdf8; min-height: 28px; } .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .c-btn { height: 58px; border: none; border-radius: 15px; font-size: 20px; font-weight: 600; cursor: pointer; background: #273449; color: #f8fafc; } .c-btn:active { transform: scale(0.95); } .c-btn.op { color: #38bdf8; background: #223047; } .c-btn.act { color: #fb7185; background: #334155; } .c-btn.eq { background: #0ea5e9; color: #fff; font-size: 24px; } .c-btn.zero { grid-column: span 2; } .tool-card { background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px; } .tool-card h3 { font-size: 16px; color: #38bdf8; } .field { display: flex; flex-direction: column; gap: 4px; } .field label { font-size: 12px; color: #94a3b8; } .field input, .field select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; font-size: 14px; } .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .primary-btn { background: #0ea5e9; color: #fff; border: none; border-radius: 11px; padding: 10px 12px; font-size: 14px; font-weight: 700; cursor: pointer; } .out-box { background: #162032; border: 1px solid #334155; border-radius: 12px; padding: 12px; font-size: 14px; line-height: 1.65; color: #e2e8f0; } .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; z-index: 30; } .drawer-backdrop.open { display: block; } .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 295px; max-width: 85vw; background: #1e293b; border-right: 1px solid #334155; transform: translateX(-100%); transition: transform 0.22s ease; z-index: 40; display: flex; flex-direction: column; } .drawer.open { transform: translateX(0); } .drawer-head { padding: 14px; background: #162032; border-bottom: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; } .drawer-brand { display: flex; align-items: center; gap: 10px; } .drawer-brand img { width: 46px; height: 46px; border-radius: 12px; border: 1px solid #475569; object-fit: cover; } .drawer-list { flex: 1; overflow-y: auto; padding: 10px; } .drawer-sec { font-size: 12px; font-weight: 700; color: #38bdf8; padding: 8px 8px 4px; text-transform: uppercase; } .drawer-item { width: 100%; text-align: left; background: transparent; border: none; color: #e2e8f0; padding: 10px 12px; border-radius: 10px; font-size: 14px; cursor: pointer; } .drawer-item:hover, .drawer-item.active { background: #273449; color: #38bdf8; } .drawer-footer { padding: 10px; border-top: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; } .dl-btn { background: #059669; color: #fff; border: none; border-radius: 10px; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; } .hist-item { background: #162032; padding: 10px; border-radius: 10px; margin-bottom: 8px; cursor: pointer; border: 1px solid #273449; }
+        safe = safe.replace(/[+\-*/]+$/, '');
+        if (!safe.trim()) return '';
+        const val = Function('"use strict"; return (' + safe + ')')();
+        return Number.isFinite(val) ? Number(val.toFixed(8)).toString() : '';
+      } catch {
+        return '';
+      }
+    }
+
+    function saveHistory(expr, res) {
+      calcHistory.unshift({ expr, res, time: new Date().toLocaleTimeString() });
+      calcHistory = calcHistory.slice(0, 40);
+      try { localStorage.setItem('calc_hist_v2', JSON.stringify(calcHistory)); } catch {}
+    }
+
+    function renderTool(toolId = currentTool) {
+      currentTool = toolId;
+      const content = document.getElementById('content');
+      if (!content) return;
+      try {
+        if (currentTool === 'calc') {
+          const keys = [
+            ['C', 'act'], ['⌫', 'act'], ['%', 'op'], ['÷', 'op'],
+            ['7', ''], ['8', ''], ['9', ''], ['×', 'op'],
+            ['4', ''], ['5', ''], ['6', ''], ['−', 'op'],
+            ['1', ''], ['2', ''], ['3', ''], ['+', 'op'],
+            ['0', 'zero'], ['.', ''], ['=', 'eq']
+          ];
+          content.innerHTML = `
+            <div class="display-box">
+              <div class="input-line" id="exprOut">${calcExpr || '0'}</div>
+              <div class="live-total" id="liveOut"></div>
+            </div>
+            <div class="calc-grid">
+              ${keys.map(([k, cls]) => `<button class="c-btn ${cls}" data-k="${k}">${k}</button>`).join('')}
+            </div>
+          `;
+          const updateLive = () => {
+            document.getElementById('exprOut').textContent = calcExpr || '0';
+            const r = evalMath(calcExpr);
+            document.getElementById('liveOut').textContent = r && r !== calcExpr ? '= ' + r : '';
+          };
+          updateLive();
+          content.querySelectorAll('.c-btn').forEach(b => {
+            b.addEventListener('click', () => {
+              const k = b.dataset.k;
+              if (k === 'C') calcExpr = '';
+              else if (k === '⌫') calcExpr = calcExpr.slice(0, -1);
+              else if (k === '=') {
+                const r = evalMath(calcExpr);
+                if (r) { saveHistory(calcExpr, r); calcExpr = r; }
+              } else calcExpr += k;
+              updateLive();
+            });
+          });
+          return;
+        }
+
+        if (currentTool === 'history') {
+          content.innerHTML = `
+            <div class="tool-card">
+              <h3>${t('गणना हिस्ट्री', 'Calculation History')}</h3>
+              <button class="primary-btn" id="clearHist">${t('हिस्ट्री साफ़ करें', 'Clear History')}</button>
+              <div id="histList">${calcHistory.length ? calcHistory.map(h => `<div class="hist-item" data-e="${h.res}"><div><strong>${h.expr}</strong> = ${h.res}</div><small style="color:#94a3b8">${h.time}</small></div>`).join('') : `<p style="color:#94a3b8">${t('कोई रिकॉर्ड नहीं', 'No records')}</p>`}</div>
+            </div>
+          `;
+          document.getElementById('clearHist').onclick = () => { calcHistory = []; try { localStorage.removeItem('calc_hist_v2'); } catch {} renderTool('history'); };
+          content.querySelectorAll('.hist-item').forEach(it => it.onclick = () => { calcExpr = it.dataset.e; currentTool = 'calc'; syncLanguageUI(); renderTool('calc'); });
+          return;
+        }
+
+        if (currentTool === 'land') {
+          content.innerHTML = `
+            <div class="tool-card">
+              <h3>${t('भूमि क्षेत्रफल कन्वर्टर', 'Land Area Converter')}</h3>
+              <div class="field"><label>${t('मान दर्ज करें', 'Value')}</label><input id="lVal" type="number" value="1" step="any"></div>
+              <div class="field"><label>${t('इकाई', 'Unit')}</label>
+                <select id="lUnit">
+                  <option value="sqm">sq.m</option>
+                  <option value="ha">Hectare</option>
+                  <option value="acre">Acre</option>
+                  <option value="bigha_uk">Bigha (UK ~809 sq.m)</option>
+                  <option value="bigha_up">Bigha (Pakka ~2529 sq.m)</option>
+                </select>
+              </div>
+              <button class="primary-btn" id="lCalc">${t('बदलें', 'Convert')}</button>
+              <div class="out-box" id="lOut"></div>
+            </div>
+          `;
+          const run = () => {
+            const v = parseFloat(document.getElementById('lVal').value) || 0;
+            const map = { sqm: 1, ha: 10000, acre: 4046.8564, bigha_uk: 809.37, bigha_up: 2529.285 };
+            const sqm = v * (map[document.getElementById('lUnit').value] || 1);
+            document.getElementById('lOut').innerHTML = `sq.m: <b>${fmt(sqm)}</b><br>Hectare: <b>${fmt(sqm/10000, 4)}</b><br>Acre: <b>${fmt(sqm/4046.8564, 4)}</b><br>Bigha (UK): <b>${fmt(sqm/809.37, 3)}</b><br>Bigha (Pakka): <b>${fmt(sqm/2529.285, 3)}</b>`;
+          };
+          document.getElementById('lCalc').onclick = run;
+          run();
+          return;
+        }
+
+        content.innerHTML = `<div class="tool-card"><h3>${(TOOLS.find(x => x.id === currentTool) || TOOLS[0])[lang] || 'Tool'}</h3><div class="row-2"><div class="field"><label>A</label><input id="a" type="number" value="100" step="any"></div><div class="field"><label>B</label><input id="b" type="number" value="10" step="any"></div></div><button class="primary-btn" id="tBtn">Calculate</button><div class="out-box" id="tOut"></div></div>`;
+        const run = () => {
+          const a = parseFloat(document.getElementById('a').value) || 0;
+          const b = parseFloat(document.getElementById('b').value) || 0;
+          let out = `Result: <b>${fmt(a + b)}</b>`;
+          if (currentTool === 'gst') out = `GST: <b>${fmt(a * b / 100)}</b><br>Total: <b>${fmt(a + a * b / 100)}</b>`;
+          else if (currentTool === 'discount') out = `Final: <b>${fmt(a - a * b / 100)}</b>`;
+          else if (currentTool === 'percent') out = `${b}% of ${a} = <b>${fmt(a * b / 100)}</b>`;
+          document.getElementById('tOut').innerHTML = out;
+        };
+        document.getElementById('tBtn').onclick = run;
+        run();
+      } catch (err) {
+        content.innerHTML = `<div class="tool-card"><h3>Error</h3><div class="out-box">${err && err.message ? err.message : 'Render error'}</div></div>`;
+      }
+    }
+
+    syncLanguageUI();
+    renderTool(currentTool);
+  </script>
+</body>
+</html>
