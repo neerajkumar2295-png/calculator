@@ -1,0 +1,6 @@
+{
+  "appId": "com.neeraj.allinonecalculator",
+  "appName": "All-in-One Calculator",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
