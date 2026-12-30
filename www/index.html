@@ -1,0 +1,713 @@
+```html
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ऑल-इन-वन कैलकुलेटर / All-in-One Calculator</title>
+  <link id="faviconLink" rel="icon" type="image/png" />
+  <link id="appleIconLink" rel="apple-touch-icon" />
+  <style>
+    /* Theme tokens */
+    :root {
+      --bg: #0f172a;
+      --shell: #1e293b;
+      --card: #0f172a;
+      --panel: #162032;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-dark: #0ea5e9;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --danger: #fb7185;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--shell);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      background: #273449;
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    .app-logo-img {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid #475569;
+      flex-shrink: 0;
+      background: #0284c7;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-toggle {
+      display: flex;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--accent-dark);
+      color: #fff;
+    }
+
+    /* Main Content */
+    .content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    /* Standard Calculator */
+    .display-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      text-align: right;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .input-line {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+      line-height: 1.15;
+    }
+
+    .live-total {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--accent);
+      min-height: 26px;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      flex: 1;
+      align-content: end;
+    }
+
+    .c-btn {
+      height: 60px;
+      border: 1px solid #33415555;
+      border-radius: 16px;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #273449;
+      color: var(--text);
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .c-btn:active { transform: scale(0.94); }
+    .c-btn.op { color: var(--accent); background: #1e3a5f; }
+    .c-btn.act { color: var(--danger); background: #334155; }
+    .c-btn.eq { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; font-size: 24px; }
+    .c-btn.zero { grid-column: span 2; }
+
+    /* Tool Cards & Forms */
+    .tool-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tool-card h3 {
+      font-size: 16px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--shell);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: #273449;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-btn:active { transform: scale(0.98); }
+
+    .danger-btn {
+      background: #3f1d2e;
+      color: var(--danger);
+      border: 1px solid #881337;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .out-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #e2e8f0;
+    }
+
+    .out-box strong { color: var(--accent); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      display: none;
+      z-index: 40;
+    }
+    .drawer-backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 295px;
+      max-width: 86vw;
+      background: var(--shell);
+      border-right: 1px solid var(--border);
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .drawer-brand img {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      background: #0284c7;
+    }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .drawer-sec {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      padding: 10px 8px 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .drawer-item:hover, .drawer-item.active {
+      background: #273449;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .drawer-foot {
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dl-btn {
+      background: var(--success);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hist-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hist-item:active { border-color: var(--accent); }
+
+    .clock-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .clock-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .clock-city { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .clock-time { font-size: 18px; color: var(--accent); font-weight: 700; margin-top: 4px; }
+    .clock-date { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0ea5e9;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="drawer-backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div class="drawer-brand">
+        <img id="drawerLogoImg" alt="App Logo" />
+        <div>
+          <div id="drawerTitle" style="font-weight:700;font-size:15px;">ऑल-इन-वन कैलकुलेटर</div>
+          <div id="drawerSub" style="font-size:11px;color:#94a3b8;">20 स्मार्ट टूल्स • ऑफ़लाइन रेडी</div>
+        </div>
+      </div>
+      <div class="lang-toggle" style="align-self:flex-start;">
+        <button class="lang-btn active" data-lang="hi">हिंदी</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+    <div class="drawer-list" id="drawerList"></div>
+    <div class="drawer-foot">
+      <button class="dl-btn" id="downloadIconBtn">PNG लोगो डाउनलोड करें (icon.png)</button>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-btn" id="menuBtn" aria-label="Menu">☰</button>
+        <img id="headerLogoImg" class="app-logo-img" alt="Logo" />
+        <div class="app-title" id="headerTitle">कैलकुलेटर</div>
+      </div>
+      <div class="lang-toggle">
+        <button class="lang-btn active" data-lang="hi">हिंदी</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Safe DOM helper to prevent any null errors
+    const $ = (id) => document.getElementById(id);
+
+    // Toast notification (replaces alert)
+    function showToast(msg) {
+      const t = $('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    // Generate crisp offline glossy blue calculator PNG icon (512x512)
+    function generateCalculatorIconPNG() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+
+        // Background rounded gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+        bgGrad.addColorStop(0, '#0284c7');
+        bgGrad.addColorStop(1, '#0f172a');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Calculator body
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.roundRect(64, 52, 384, 408, 48);
+        ctx.fill();
+        ctx.stroke();
+
+        // Screen
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(96, 86, 320, 96, 20);
+        ctx.fill();
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 54px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('1234', 392, 152);
+
+        // Button grid
+        const labels = [
+          ['7', '#334155'], ['8', '#334155'], ['9', '#334155'], ['÷', '#0ea5e9'],
+          ['4', '#334155'], ['5', '#334155'], ['6', '#334155'], ['×', '#0ea5e9'],
+          ['1', '#334155'], ['2', '#334155'], ['3', '#334155'], ['-', '#0ea5e9'],
+          ['0', '#334155'], ['.', '#334155'], ['=', '#f97316'], ['+', '#0ea5e9'],
+        ];
+        const startX = 96, startY = 208, bw = 72, bh = 52, gap = 10.6;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 30px sans-serif';
+
+        labels.forEach(([txt, color], idx) => {
+          const r = Math.floor(idx / 4);
+          const col = idx % 4;
+          const x = startX + col * (bw + gap);
+          const y = startY + r * (bh + gap);
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.roundRect(x, y, bw, bh, 12);
+          ctx.fill();
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(txt, x + bw / 2, y + bh / 2 + 2);
+        });
+
+        return c.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    const LOGO_DATA_URL = generateCalculatorIconPNG();
+    if (LOGO_DATA_URL) {
+      if ($('headerLogoImg')) $('headerLogoImg').src = LOGO_DATA_URL;
+      if ($('drawerLogoImg')) $('drawerLogoImg').src = LOGO_DATA_URL;
+      if ($('faviconLink')) $('faviconLink').href = LOGO_DATA_URL;
+      if ($('appleIconLink')) $('appleIconLink').href = LOGO_DATA_URL;
+    }
+
+    $('downloadIconBtn')?.addEventListener('click', () => {
+      if (!LOGO_DATA_URL) return;
+      const a = document.createElement('a');
+      a.href = LOGO_DATA_URL;
+      a.download = 'icon.png';
+      a.click();
+      showToast(lang === 'hi' ? 'icon.png डाउनलोड हुआ' : 'icon.png downloaded');
+    });
+
+    // App State
+    const TOOLS = [
+      { id: 'calc', sec: 'fav', icon: '🧮', hi: 'कैलकुलेटर', en: 'Calculator' },
+      { id: 'land', sec: 'fav', icon: '📐', hi: 'भूमि (हेक्टेयर / बीघा)', en: 'Land (Hectare / Bigha)' },
+      { id: 'gst', sec: 'fav', icon: '🧾', hi: 'GST कैलकुलेटर', en: 'GST Calculator' },
+      { id: 'discount', sec: 'fav', icon: '🏷️', hi: 'छूट (Discount)', en: 'Discount' },
+      { id: 'percent', sec: 'fav', icon: '％', hi: 'प्रतिशत (Percent)', en: 'Percentage' },
+      { id: 'currencies', sec: 'fav', icon: '💱', hi: 'मुद्राएँ (Currencies)', en: 'Currencies' },
+      { id: 'units', sec: 'fav', icon: '⚖️', hi: 'इकाइयाँ (Units)', en: 'Units' },
+      { id: 'history', sec: 'fav', icon: '🕘', hi: 'हिस्ट्री (History)', en: 'History' },
+
+      { id: 'bmi', sec: 'all', icon: '🩺', hi: 'बॉडी मेट्रिक्स (BMI)', en: 'Body Metrics (BMI)' },
+      { id: 'date', sec: 'all', icon: '📅', hi: 'तारीख (Date)', en: 'Date Calculator' },
+      { id: 'fuelCost', sec: 'all', icon: '⛽', hi: 'ईंधन खर्च', en: 'Fuel Cost' },
+      { id: 'fuelEff', sec: 'all', icon: '🚗', hi: 'माइलेज', en: 'Fuel Efficiency' },
+      { id: 'grade', sec: 'all', icon: '🎓', hi: 'ग्रेड औसत', en: 'Grade Average' },
+      { id: 'hex', sec: 'all', icon: '🔢', hi: 'हेक्स / बेस कन्वर्टर', en: 'Hex / Base Converter' },
+      { id: 'loan', sec: 'all', icon: '🏦', hi: 'लोन EMI', en: 'Loan EMI' },
+      { id: 'ovulation', sec: 'all', icon: '🌸', hi: 'ओव्यूलेशन', en: 'Ovulation' },
+      { id: 'savings', sec: 'all', icon: '💰', hi: 'बचत (SIP)', en: 'Savings / SIP' },
+      { id: 'tip', sec: 'all', icon: '🍽️', hi: 'टिप (Tip)', en: 'Tip Calculator' },
+      { id: 'unitPrice', sec: 'all', icon: '🛒', hi: 'इकाई मूल्य', en: 'Unit Price' },
+      { id: 'worldTime', sec: 'all', icon: '🌍', hi: 'विश्व समय', en: 'World Time' },
+    ];
+
+    let lang = localStorage.getItem('calc_lang') || 'hi';
+    let currentTool = 'calc';
+    let calcExpr = '';
+    let calcHistory = [];
+    try { calcHistory = JSON.parse(localStorage.getItem('calc_hist_v2') || '[]'); } catch (e) { calcHistory = []; }
+    let worldClockTimer = null;
+
+    // Formatting helper
+    const fmt = (n, d = 2) => {
+      if (!isFinite(n)) return '0';
+      return Number(n).toLocaleString('en-IN', { maximumFractionDigits: d });
+    };
+
+    const t = (hi, en) => (lang === 'hi' ? hi : en);
+
+    // Drawer controls
+    function openDrawer(open) {
+      $('drawer')?.classList.toggle('open', open);
+      $('backdrop')?.classList.toggle('open', open);
+    }
+
+    $('menuBtn')?.addEventListener('click', () => openDrawer(true));
+    $('backdrop')?.addEventListener('click', () => openDrawer(false));
+
+    function syncLanguageUI() {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+      if ($('drawerTitle')) $('drawerTitle').textContent = t('ऑल-इन-वन कैलकुलेटर', 'All-in-One Calculator');
+      if ($('drawerSub')) $('drawerSub').textContent = t('20 स्मार्ट टूल्स • ऑफ़लाइन रेडी', '20 Smart Tools • Offline Ready');
+      if ($('downloadIconBtn')) $('downloadIconBtn').textContent = t('PNG लोगो डाउनलोड करें (icon.png)', 'Download PNG Logo (icon.png)');
+      const toolObj = TOOLS.find(x => x.id === currentTool);
+      if ($('headerTitle') && toolObj) $('headerTitle').textContent = toolObj[lang];
+      renderDrawer();
+    }
+
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        lang = btn.dataset.lang;
+        localStorage.setItem('calc_lang', lang);
+        syncLanguageUI();
+        renderTool(currentTool);
+      });
+    });
+
+    function renderDrawer() {
+      const list = $('drawerList');
+      if (!list) return;
+      const favs = TOOLS.filter(x => x.sec === 'fav');
+      const alls = TOOLS.filter(x => x.sec === 'all');
+      const mkBtn = (x) =>
+        `<button class="drawer-item ${x.id === currentTool ? 'active' : ''}" data-tool="${x.id}"><span>${x.icon}</span><span>${x[lang]}</span></button>`;
+
+      list.innerHTML = `
+        <div class="drawer-sec">${t('मुख्य / Favorites', 'Favorites')}</div>
+        ${favs.map(mkBtn).join('')}
+        <div class="drawer-sec">${t('अन्य सभी / All Tools', 'All Tools')}</div>
+        ${alls.map(mkBtn).join('')}
+      `;
+
+      list.querySelectorAll('.drawer-item').forEach(b => {
+        b.addEventListener('click', () => {
+          currentTool = b.dataset.tool;
+          openDrawer(false);
+          syncLanguageUI();
+          renderTool(currentTool);
+        });
+      });
+    }
+
+    // Safe math evaluator for standard calculator
+    function evalMath(expr) {
+      try {
+        if (!expr) return '';
+        let safe = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/%/g, '/100');
+        // Allow only digits, operators, dots, parens, spaces
+        if (!/^[0-9+\-*/().\s]+$/.test(safe)) return '';
+        // Strip trailing operator for live evaluation
+    // Safe math evaluator for standard calculator function evalMath(expr) { try { if (!expr) return ''; let safe = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'); // Allow only digits, operators, dots, parens, spaces if (!/^[0-9+\-*/().\s]+$/.test(safe)) return ''; // Strip trailing operator for live evaluation safe = safe.replace(/[+\-*/]+$/, ''); if (!safe) return ''; const val = Function('"use strict"; return (' + safe + ')')(); return Number.isFinite(val) ? Number(val.toFixed(8)).toString() : ''; } catch { return ''; } } body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; justify-content: center; align-items: center; } .app-shell { width: 100%; max-width: 430px; min-height: 680px; background: #1e293b; border-radius: 24px; border: 1px solid #334155; overflow: hidden; display: flex; flex-direction: column; } .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; background: #0f172a; border-bottom: 1px solid #334155; } .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; } .icon-btn { background: #273449; color: #f8fafc; border: none; width: 38px; height: 38px; border-radius: 11px; font-size: 18px; cursor: pointer; flex-shrink: 0; } .icon-btn:hover { background: #334155; } .app-logo-img { width: 34px; height: 34px; border-radius: 9px; object-fit: cover; border: 1px solid #475569; flex-shrink: 0; } .app-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .lang-toggle { display: flex; background: #0f172a; border-radius: 10px; padding: 2px; border: 1px solid #334155; flex-shrink: 0; } .lang-btn { border: none; background: transparent; color: #94a3b8; padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; } .lang-btn.active { background: #0ea5e9; color: #fff; } .content { flex: 1; display: flex; flex-direction: column; padding: 14px; gap: 12px; overflow-y: auto; } .display-box { background: #0f172a; border: 1px solid #334155; border-radius: 18px; padding: 14px 16px; text-align: right; } .input-line { font-size: 30px; font-weight: 700; color: #f8fafc; word-break: break-all; min-height: 40px; } .live-total { font-size: 20px; font-weight: 700; color: #38bdf8; min-height: 28px; } .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; } .c-btn { height: 58px; border: none; border-radius: 15px; font-size: 20px; font-weight: 600; cursor: pointer; background: #273449; color: #f8fafc; } .c-btn:active { transform: scale(0.95); } .c-btn.op { color: #38bdf8; background: #223047; } .c-btn.act { color: #fb7185; background: #334155; } .c-btn.eq { background: #0ea5e9; color: #fff; font-size: 24px; } .c-btn.zero { grid-column: span 2; } .tool-card { background: #0f172a; border: 1px solid #334155; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px; } .tool-card h3 { font-size: 16px; color: #38bdf8; } .field { display: flex; flex-direction: column; gap: 4px; } .field label { font-size: 12px; color: #94a3b8; } .field input, .field select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; font-size: 14px; } .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .primary-btn { background: #0ea5e9; color: #fff; border: none; border-radius: 11px; padding: 10px 12px; font-size: 14px; font-weight: 700; cursor: pointer; } .out-box { background: #162032; border: 1px solid #334155; border-radius: 12px; padding: 12px; font-size: 14px; line-height: 1.65; color: #e2e8f0; } .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; z-index: 30; } .drawer-backdrop.open { display: block; } .drawer { position: fixed; top: 0; left: 0; bottom: 0; width: 295px; max-width: 85vw; background: #1e293b; border-right: 1px solid #334155; transform: translateX(-100%); transition: transform 0.22s ease; z-index: 40; display: flex; flex-direction: column; } .drawer.open { transform: translateX(0); } .drawer-head { padding: 14px; background: #162032; border-bottom: 1px solid #334155; display: flex; flex-direction: column; gap: 10px; } .drawer-brand { display: flex; align-items: center; gap: 10px; } .drawer-brand img { width: 46px; height: 46px; border-radius: 12px; border: 1px solid #475569; object-fit: cover; } .drawer-list { flex: 1; overflow-y: auto; padding: 10px; } .drawer-sec { font-size: 12px; font-weight: 700; color: #38bdf8; padding: 8px 8px 4px; text-transform: uppercase; } .drawer-item { width: 100%; text-align: left; background: transparent; border: none; color: #e2e8f0; padding: 10px 12px; border-radius: 10px; font-size: 14px; cursor: pointer; } .drawer-item:hover, .drawer-item.active { background: #273449; color: #38bdf8; } .drawer-footer { padding: 10px; border-top: 1px solid #334155; display: flex; flex-direction: column; gap: 8px; } .dl-btn { background: #059669; color: #fff; border: none; border-radius: 10px; padding: 10px; font-size: 13px; font-weight: 700; cursor: pointer; } .hist-item { background: #162032; padding: 10px; border-radius: 10px; margin-bottom: 8px; cursor: pointer; border: 1px solid #273449; }
